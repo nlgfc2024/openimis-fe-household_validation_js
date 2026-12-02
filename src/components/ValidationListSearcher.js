@@ -63,6 +63,7 @@ function ValidationListSearcher({
     'member.prospectiveProjects',
     'member.rowType',
     'member.validationStatus',
+    'member.kycStatus',
   ];
 
   // ---- item formatters ----
@@ -76,6 +77,7 @@ function ValidationListSearcher({
     (member) => (member.prospectiveProjects ?? []).join(', '),
     (member) => member.rowType ?? '',
     (member) => member.validationStatus ?? '',
+    (member) => member.kycStatus ?? '',
   ];
 
   const fetch = (params) => {

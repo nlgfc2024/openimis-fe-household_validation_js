@@ -68,6 +68,7 @@ export const VALIDATION_PREVIEW_PROJECTION = [
   'wealthQuintile',
   'lastVerifiedDate',
   'validationStatus',
+  'kycStatus',
   'prospectiveProjects',
 ];
 
