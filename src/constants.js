@@ -86,4 +86,6 @@ export const UPLOAD_VALIDATION_LIST_RESULT_PROJECTION = [
   'errors',
   'errorMessages',
   'errorCodes',
+  'errorReportFileName',
+  'errorReportFileBase64',
 ];

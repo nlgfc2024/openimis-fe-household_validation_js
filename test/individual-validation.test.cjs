@@ -89,8 +89,11 @@ test('all operations parse as GraphQL; individual variables exclude household/da
   assert.equal(api.programmeFor([contract], { code: 'UMEP' }), undefined);
 });
 
-test('household upload requests stable error codes for primary-worker guidance', () => {
+test('household upload requests validation codes and the general error workbook', () => {
   assert.ok(householdConstants.UPLOAD_VALIDATION_LIST_RESULT_PROJECTION.includes('errorCodes'));
+  assert.ok(householdConstants.UPLOAD_VALIDATION_LIST_RESULT_PROJECTION.includes('errorReportFileName'));
+  assert.ok(householdConstants.UPLOAD_VALIDATION_LIST_RESULT_PROJECTION.includes('errorReportFileBase64'));
+  assert.equal(householdConstants.UPLOAD_VALIDATION_LIST_RESULT_PROJECTION.includes('kycWarnings'), false);
   assert.equal(
     householdConstants.PRIMARY_WORKER_NATIONAL_ID_REQUIRED,
     'PRIMARY_WORKER_NATIONAL_ID_REQUIRED',
@@ -447,6 +450,24 @@ test('household generation stays available when programme discovery fails and sh
   assert.equal(text(view).includes('Server returned data error status'), false);
   await act(async () => view.update(React.createElement(Head, { intl: {}, rights, ...props, edited: { ...props.edited, program: { code: 'UMEP', type: 'INDIVIDUAL' } } })));
   assert.equal(button(view, 'generate').props.disabled, true);
+});
+
+test('fixed-program configuration keeps PWP filters without adding a benefit-plan code', async () => {
+  global.fetch = async () => ({ ok: false, status: 400, json: async () => ({ errors: [{ message: 'Unavailable' }] }) });
+  let generatedFilters;
+  const config = { ...defaults };
+  const props = {
+    ...headProps(),
+    modulesManager: { getConf: () => config },
+    generateValidationList(filtersArg) { generatedFilters = filtersArg; },
+  };
+  const view = await mount(Head, props);
+  const generate = view.root.findAllByType('Button')
+    .find((node) => node.props.children === 'generateValidationList.generateButton');
+  act(() => generate.props.onClick());
+  assert.equal(generatedFilters.program, undefined);
+  assert.equal(view.root.findByType(Filters).props.filters.program, undefined);
+  assert.deepEqual(resolveActiveFilterSet(config, undefined, null).filters, defaults.filters);
 });
 
 test('programme failure is visible and can be retried instead of looking like empty configuration', async () => {

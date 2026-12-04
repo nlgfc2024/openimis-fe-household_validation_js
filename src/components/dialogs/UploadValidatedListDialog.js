@@ -166,10 +166,10 @@ const multipartApiHeaders = () => {
   return headers;
 };
 
-const downloadRejectedHouseholds = (fileBase64, fileName) => {
+const downloadValidationWorkbook = (fileBase64, fileName) => {
   if (!fileBase64) return false;
   try {
-    openValidationFile({ fileBase64, fileName: fileName ?? 'rejected_households.xlsx' });
+    openValidationFile({ fileBase64, fileName: fileName ?? 'household_validation_errors.xlsx' });
     return true;
   } catch {
     return false;
@@ -330,17 +330,31 @@ function UploadValidatedListDialog({
     uploadValidationList(fileBase64, file.name);
   };
 
-  const onDownloadRejectedHouseholds = () => {
+  const onDownloadErrorReport = () => {
     if (!canDownloadErrors) return;
+    if (validationUploadResult?.errorReportFileBase64) {
+      const downloaded = downloadValidationWorkbook(
+        validationUploadResult.errorReportFileBase64,
+        validationUploadResult.errorReportFileName,
+      );
+      if (!downloaded) {
+        coreAlert(
+          fm('uploadValidationList.errorReportDownloadFailed.header'),
+          fm('uploadValidationList.errorReportDownloadFailed.message'),
+        );
+      }
+      return;
+    }
+
     if (fetchedRejectedHouseholds && rejectedHouseholdsFileBase64) {
-      const downloaded = downloadRejectedHouseholds(
+      const downloaded = downloadValidationWorkbook(
         rejectedHouseholdsFileBase64,
         rejectedHouseholdsFileName,
       );
       if (!downloaded) {
         coreAlert(
-          fm('uploadValidationList.rejectedHouseholdsDownloadFailed.header'),
-          fm('uploadValidationList.rejectedHouseholdsDownloadFailed.message'),
+          fm('uploadValidationList.errorReportDownloadFailed.header'),
+          fm('uploadValidationList.errorReportDownloadFailed.message'),
         );
       }
       return;
@@ -354,7 +368,7 @@ function UploadValidatedListDialog({
 
   useEffect(() => {
     if (!downloadRequested || !fetchedRejectedHouseholds) return;
-    const downloaded = downloadRejectedHouseholds(
+    const downloaded = downloadValidationWorkbook(
       rejectedHouseholdsFileBase64,
       rejectedHouseholdsFileName,
     );
@@ -363,15 +377,16 @@ function UploadValidatedListDialog({
         formatMessage(
           intl,
           HOUSEHOLD_VALIDATION_MODULE_NAME,
-          'uploadValidationList.rejectedHouseholdsDownloadFailed.header',
+          'uploadValidationList.errorReportDownloadFailed.header',
         ),
         formatMessage(
           intl,
           HOUSEHOLD_VALIDATION_MODULE_NAME,
-          'uploadValidationList.rejectedHouseholdsDownloadFailed.message',
+          'uploadValidationList.errorReportDownloadFailed.message',
         ),
       );
     }
+
     setDownloadRequested(false);
   }, [
     downloadRequested,
@@ -389,13 +404,13 @@ function UploadValidatedListDialog({
         formatMessage(
           intl,
           HOUSEHOLD_VALIDATION_MODULE_NAME,
-          'uploadValidationList.rejectedHouseholdsDownloadFailed.header',
+          'uploadValidationList.errorReportDownloadFailed.header',
         ),
         errorRejectedHouseholds?.message
           ?? formatMessage(
             intl,
             HOUSEHOLD_VALIDATION_MODULE_NAME,
-            'uploadValidationList.rejectedHouseholdsDownloadFailed.message',
+            'uploadValidationList.errorReportDownloadFailed.message',
           ),
       );
       setDownloadRequested(false);
@@ -424,7 +439,7 @@ function UploadValidatedListDialog({
     ['householdsWithMultiplePrimaryWorkers', 'uploadValidationList.householdsWithMultiplePrimaryWorkers'],
     ['errors', 'uploadValidationList.errors'],
   ].filter(([field]) => resultCount(field) > 0);
-  const canDownloadRejectedHouseholds = showResult
+  const canDownloadErrorReport = showResult
     && hasValidationIssues
     && validationUploadResult?.batchId
     && validationUploadResult?.uploadAttemptId;
@@ -593,14 +608,17 @@ function UploadValidatedListDialog({
                   </div>
                 ))}
                 {!!validationUploadResult?.errorMessages?.length && (
-                  <div className={classes.errorList}>
+                  <FeedbackBanner
+                    severity="error"
+                    title={fm('uploadValidationList.errorsNeedAttention')}
+                  >
                     {validationUploadResult.errorMessages.map((message, idx) => (
                       // eslint-disable-next-line react/no-array-index-key
                       <Typography key={idx} variant="body2">
                         {message}
                       </Typography>
                     ))}
-                  </div>
+                  </FeedbackBanner>
                 )}
               </Grid>
             )}
@@ -628,16 +646,16 @@ function UploadValidatedListDialog({
             </Button>
           </div>
           <div className={classes.actionsRight}>
-            {canDownloadErrors && canDownloadRejectedHouseholds && (
+            {canDownloadErrors && canDownloadErrorReport && (
               <Button
                 variant="contained"
                 color="primary"
-                onClick={onDownloadRejectedHouseholds}
+                onClick={onDownloadErrorReport}
                 disabled={fetchingRejectedHouseholds}
               >
                 {fetchingRejectedHouseholds && downloadRequested
-                  ? fm('uploadValidationList.preparingRejectedHouseholdsDownload')
-                  : fm('uploadValidationList.downloadRejectedHouseholds')}
+                  ? fm('uploadValidationList.preparingErrorReportDownload')
+                  : fm('uploadValidationList.downloadErrorExcel')}
               </Button>
             )}
             {!showResult && !(showKycResult && kycUploadResult.status === 'success') && (
