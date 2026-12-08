@@ -103,14 +103,6 @@ const styles = (theme) => ({
     fontSize: '0.75rem',
     padding: theme.spacing(0.25, 0.75),
   },
-  errorList: {
-    maxHeight: 160,
-    overflowY: 'auto',
-    marginTop: theme.spacing(1),
-    padding: theme.spacing(1),
-    backgroundColor: fade(theme.palette.error.main, 0.12),
-    borderRadius: theme.shape?.borderRadius ?? 4,
-  },
   actionsContainer: {
     display: 'inline',
     paddingLeft: theme.spacing(1),

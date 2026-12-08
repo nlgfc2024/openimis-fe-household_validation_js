@@ -13,6 +13,7 @@ const Panel = load('src/components/IndividualValidationPanel.js').default;
 const History = load('src/components/ValidationAttemptHistory.js').default;
 const Filters = load('src/components/ValidationListFiltersPanel.js').default;
 const Head = load('src/components/HouseholdValidationHeadPanel.js').default;
+const ValidationListSearcher = load('src/components/ValidationListSearcher.js').default;
 const householdConstants = load('src/constants.js');
 const { resolveActiveFilterSet, DEFAULT_VALIDATION_LIST_FILTERS_CONFIG: defaults } = load('src/util/validationFilters.js');
 const rights = [958001, 958002, 958003, 958004];
@@ -98,6 +99,26 @@ test('household upload requests validation codes and the general error workbook'
     householdConstants.PRIMARY_WORKER_NATIONAL_ID_REQUIRED,
     'PRIMARY_WORKER_NATIONAL_ID_REQUIRED',
   );
+});
+
+test('household preview translates known KYC statuses and preserves unknown or missing values', async () => {
+  const messages = Object.fromEntries(
+    Object.entries(require('../src/translations/en.json')).map(([key, value]) => [`householdValidation.${key}`, value]),
+  );
+  const intl = createIntl({ locale: 'en', messages });
+  const view = await mount(ValidationListSearcher, { intl });
+  const formatKycStatus = view.root.findByType('Searcher').props.itemFormatters()[9];
+  for (const [status, label] of [
+    ['NOT_STARTED', 'Not started'],
+    ['NEEDS_CORRECTION', 'Needs correction'],
+    ['REJECTED', 'Rejected'],
+    ['APPROVED', 'Approved'],
+    ['PENDING_APPROVAL', 'Pending approval'],
+  ]) {
+    assert.equal(formatKycStatus({ kycStatus: status }), label);
+  }
+  assert.equal(formatKycStatus({ kycStatus: 'FUTURE_STATUS' }), 'FUTURE_STATUS');
+  assert.equal(formatKycStatus({ kycStatus: null }), '');
 });
 
 test('backend subjects enable individual filters without requiring a frontend programme entry', () => {
