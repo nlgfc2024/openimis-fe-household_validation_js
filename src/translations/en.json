@@ -109,6 +109,8 @@
   "individualValidation.processing": "Processing…",
   "individualValidation.dryRunResult": "Dry-run results",
   "individualValidation.commitResult": "Committed validation results",
+  "individualValidation.importSuccess.title": "Validation list imported successfully",
+  "individualValidation.importSuccess.message": "The validation decisions have been saved. Review the import summary for applied and skipped rows.",
   "individualValidation.dryRunNotice": "This dry run saved no changes or attempt history. Commit the workbook to apply valid rows.",
   "individualValidation.batchId": "Batch ID",
   "individualValidation.uploadAttemptId": "Upload attempt ID",

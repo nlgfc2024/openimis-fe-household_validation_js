@@ -190,9 +190,108 @@ test('dry run saves no attempt and commit refreshes results and downloads the ma
   assert.deepEqual(uploads.map((r) => r.variables.dryRun), [true, false]);
   assert.equal(uploads[0].variables.sourceFileName, 'validation.xlsx');
   assert.equal(uploads[0].headers['X-CSRFToken'], 'test-csrf');
+  assert.equal(load.actions.some((action) => action.type === 'CORE_ALERT'), false);
   await click(view, 'close');
   assert.equal(view.root.findByType('Dialog').props.open, false);
   act(() => view.unmount());
+});
+
+for (const [decision, individualsUpdated] of [['VERIFIED', 1], ['NOT_VERIFIED', 0]]) {
+  test(`committed ${decision} decisions show translated shared success feedback and preserve the summary`, async () => {
+    let refreshes = 0;
+    const intl = hintIntl();
+    serve(({ query }) => query === api.UPLOAD_INDIVIDUAL_LIST ? {
+      uploadIndividualValidationList: {
+        batchId, uploadAttemptId: attemptId, dryRun: false, status: 'PROCESSED',
+        rowsRead: 2, rowsApplied: 1, rowsSkipped: 1, errors: 0, individualsUpdated,
+        individualsVerified: decision === 'VERIFIED' ? 1 : 0,
+        individualsNotVerified: decision === 'NOT_VERIFIED' ? 1 : 0,
+      },
+    } : {});
+    const props = { intl, rights: [958001, 958002], downloadWithIconButton: true, refetch: () => { refreshes += 1; } };
+    const view = await mount(Validate, props);
+    await openAndSelect(view);
+    const commit = () => view.root.findAllByType('Button').find((node) => node.props.children === 'Commit validation');
+    await act(async () => { commit().props.onClick(); });
+    const alerts = () => load.actions.filter((action) => action.type === 'CORE_ALERT');
+    assert.deepEqual(alerts().map((action) => action.payload), [{
+      title: 'Validation list imported successfully',
+      message: 'The validation decisions have been saved. Review the import summary for applied and skipped rows.',
+      severity: 'success',
+    }]);
+    assert.equal(refreshes, 1);
+    assert.equal(view.root.findByType('Dialog').props.open, true);
+    assert.ok(text(view).includes('Committed validation results'));
+    assert.ok(text(view).includes(batchId));
+    assert.ok(text(view).includes(attemptId));
+    assert.equal(commit().props.disabled, true);
+    await act(async () => { view.update(React.createElement(Validate, props)); });
+    assert.equal(alerts().length, 1);
+  });
+}
+
+test('success feedback honors deployment translation overrides', async () => {
+  const intl = createIntl({
+    locale: 'en',
+    messages: {
+      ...hintIntl().messages,
+      'householdValidation.individualValidation.importSuccess.title': 'UMEP validation list imported successfully',
+      'householdValidation.individualValidation.importSuccess.message': 'Your UMEP validation decisions have been saved.',
+    },
+  });
+  serve(({ query }) => query === api.UPLOAD_INDIVIDUAL_LIST ? {
+    uploadIndividualValidationList: {
+      batchId, uploadAttemptId: attemptId, dryRun: false, status: 'PROCESSED', rowsApplied: 1, errors: 0,
+    },
+  } : {});
+  const view = await mount(Validate, { intl, rights: [958001, 958002], downloadWithIconButton: true });
+  await openAndSelect(view);
+  await act(async () => {
+    view.root.findAllByType('Button').find((node) => node.props.children === 'Commit validation').props.onClick();
+  });
+  assert.deepEqual(load.actions.find((action) => action.type === 'CORE_ALERT').payload, {
+    title: 'UMEP validation list imported successfully',
+    message: 'Your UMEP validation decisions have been saved.',
+    severity: 'success',
+  });
+});
+
+for (const [name, operation, result] of [
+  ['successful dry run', 'dryRun', { dryRun: true, uploadAttemptId: null }],
+  ['dry run with an inconsistent committed response', 'dryRun', {}],
+  ['partial success', 'commit', { status: 'PARTIAL_SUCCESS', errors: 1 }],
+  ['failed validation', 'commit', { status: 'FAILED', rowsApplied: 0, errors: 1 }],
+  ['all rows skipped', 'commit', { rowsApplied: 0, rowsSkipped: 2 }],
+  ['unconfirmed attempt', 'commit', { uploadAttemptId: null }],
+  ['unknown status', 'commit', { status: 'PENDING' }],
+  ['inconsistent success with errors', 'commit', { errors: 1 }],
+]) {
+  test(`${name} does not announce a successful import`, async () => {
+    serve(({ query }) => query === api.UPLOAD_INDIVIDUAL_LIST ? {
+      uploadIndividualValidationList: {
+        batchId, uploadAttemptId: attemptId, dryRun: false, status: 'PROCESSED',
+        rowsRead: 2, rowsApplied: 2, rowsSkipped: 0, errors: 0, ...result,
+      },
+    } : {});
+    const view = await mount(Validate, { rights: [958001, 958002], downloadWithIconButton: true });
+    await openAndSelect(view);
+    await click(view, operation);
+    assert.equal(load.actions.some((action) => action.type === 'CORE_ALERT'), false);
+    assert.equal(view.root.findByType('Dialog').props.open, true);
+    assert.ok(text(view).includes(result.dryRun ? 'dryRunResult' : 'commitResult'));
+  });
+}
+
+test('upload request errors do not announce a successful import', async () => {
+  serve(({ query }) => {
+    if (query === api.UPLOAD_INDIVIDUAL_LIST) throw new Error('Upload failed');
+    return {};
+  });
+  const view = await mount(Validate, { rights: [958001, 958002], downloadWithIconButton: true });
+  await openAndSelect(view);
+  await click(view, 'commit');
+  assert.equal(load.actions.some((action) => action.type === 'CORE_ALERT'), false);
+  assert.ok(text(view).includes('Upload failed'));
 });
 
 test('history renders backend-configured fields and uses the selected attempt for rows and errors', async () => {
@@ -336,8 +435,9 @@ test('read-only/permission changes invalidate pending validation responses and p
   const pending = requests.at(-1);
   await act(async () => { view.update(React.createElement(Validate, { ...props, readOnly: true })); });
   assert.equal(Object.keys(load.getState().householdValidation.individualRequests).length, 0);
-  await act(async () => { finish({ uploadIndividualValidationList: { batchId, uploadAttemptId: attemptId, rowsApplied: 1, dryRun: false } }); });
+  await act(async () => { finish({ uploadIndividualValidationList: { batchId, uploadAttemptId: attemptId, rowsApplied: 1, dryRun: false, status: 'PROCESSED', errors: 0 } }); });
   assert.equal(refreshes, 0);
+  assert.equal(load.actions.some((action) => action.type === 'CORE_ALERT'), false);
   assert.equal(view.toJSON(), null);
   act(() => view.unmount());
 });

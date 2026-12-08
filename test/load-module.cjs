@@ -11,6 +11,7 @@ module.exports = function createLoader(extraMocks = {}) {
   let store;
   const Dialog = ({ children, ...props }) => React.createElement('Dialog', props, props.open ? children : null);
   const core = {
+    coreAlert: (payload) => (dispatch) => dispatch({ type: 'CORE_ALERT', payload }),
     apiHeaders: () => ({ 'Content-Type': 'application/json', 'X-CSRFToken': 'test-csrf' }),
     baseApiUrl: '/api',
     formatMessage: (intl, module, key) => intl?.formatMessage
