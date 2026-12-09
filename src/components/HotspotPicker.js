@@ -16,6 +16,7 @@ function HotspotPicker({
   required,
   tas = [],
   value,
+  placeholder,
 }) {
   const { data, isLoading, error } = useGraphqlQuery(
     `
@@ -73,6 +74,8 @@ function HotspotPicker({
     <Autocomplete
       required={required}
       label={label}
+      placeholder={placeholder}
+      withPlaceholder
       error={error}
       readOnly={readOnly || !microCatchment?.uuid || !tas.length}
       options={options}

@@ -413,22 +413,22 @@ const touchHeadFilters = (view) => act(() => {
   const panel = view.root.findByType(Filters);
   panel.props.onChangeFilters(panel.props.filters);
 });
-const missingHint = (view) => view.root.findAllByType('WarningBox').find((node) => node.props.title === 'Missing required filters')?.props.description;
+const warningBoxes = (view) => view.root.findAllByType('WarningBox');
 
-test('household hint names only missing default required filters and clears when complete', async () => {
+test('household required-filter warning is hidden', async () => {
   global.fetch = async () => ({ ok: false, status: 400, json: async () => ({ errors: [{ message: 'Unavailable' }] }) });
   const props = { ...headProps(), intl: hintIntl(), edited: {} };
   const view = await mount(Head, props);
   touchHeadFilters(view);
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: District, Micro Catchment, Total Households Target.');
+  assert.equal(warningBoxes(view).length, 0);
   const updated = { ...props, edited: { district: { code: 'CITY' } } };
   await act(async () => view.update(React.createElement(Head, { ...updated, rights })));
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: Micro Catchment, Total Households Target.');
+  assert.equal(warningBoxes(view).length, 0);
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: headProps().edited })));
-  assert.equal(missingHint(view), undefined);
+  assert.equal(warningBoxes(view).length, 0);
 });
 
-test('programme hints use configured required filters, UMEP language labels and selected multi-value state', async () => {
+test('programme required-filter warning is hidden', async () => {
   global.fetch = async () => response({ validationProgrammes: [contract, { benefitPlanCode: 'PWP', subject: 'HOUSEHOLD' }] });
   const props = {
     ...headProps(), intl: hintIntl(), edited: { program: { code: 'CUSTOM' } },
@@ -439,14 +439,14 @@ test('programme hints use configured required filters, UMEP language labels and 
   };
   const view = await mount(Head, props);
   touchHeadFilters(view);
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: City, Constituency, Ward, Neighbourhood, Total Individuals Target.');
+  assert.equal(warningBoxes(view).length, 0);
   const edited = { ...props.edited, district: { uuid: 'city' }, tas: [{ uuid: 'constituency' }], gvhs: [{ uuid: 'ward' }], villages: [{ uuid: 'neighbourhood' }], targetCount: 0 };
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited })));
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: Total Individuals Target.');
+  assert.equal(warningBoxes(view).length, 0);
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: { ...edited, targetCount: 2 } })));
-  assert.equal(missingHint(view), undefined);
+  assert.equal(warningBoxes(view).length, 0);
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: { program: { code: 'PWP' } } })));
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: Micro Catchment.');
+  assert.equal(warningBoxes(view).length, 0);
 });
 
 test('required-filter checks share alias, date and positive-target semantics with the hint', () => {

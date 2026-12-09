@@ -42,6 +42,11 @@ function ValidationListFiltersPanel({
     ? undefined : formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, `filter.${key}`));
   const showProgramPicker = configuredProgramPicker || programmes.some((item) => item.subject === 'INDIVIDUAL');
   const hasMicroCatchmentFilter = activeFilters.includes('microCatchment');
+  const searchOrSelectPlaceholder = formatMessage(
+    intl,
+    HOUSEHOLD_VALIDATION_MODULE_NAME,
+    'filter.searchOrSelect',
+  );
 
   const catchmentLocationUuids = (links) => new Set(
     (links ?? []).map((link) => link?.location?.uuid).filter(Boolean),
@@ -132,6 +137,8 @@ function ValidationListFiltersPanel({
               value={filters?.district}
               onChange={onChangeDistrict}
               filterLabels={false}
+              withPlaceholder
+              placeholder={searchOrSelectPlaceholder}
               readOnly={showProgramPicker && !filters?.program}
               label={locationLabel('district')}
             />
@@ -151,6 +158,8 @@ function ValidationListFiltersPanel({
               filterOptions={filterDistrictMicroCatchments}
               onChange={onChangeMicroCatchment}
               required
+              withPlaceholder
+              placeholder={searchOrSelectPlaceholder}
             />
           </Grid>
         );
@@ -164,6 +173,8 @@ function ValidationListFiltersPanel({
               value={filters?.tas ?? []}
               readOnly={isReadOnly('ta')}
               onChange={onChangeTas}
+              withPlaceholder
+              placeholder={searchOrSelectPlaceholder}
               filterOptions={hasMicroCatchmentFilter
                 ? filterCatchmentLocations(filters?.microCatchment?.traditionalAuthorities)
                 : undefined}
@@ -181,6 +192,7 @@ function ValidationListFiltersPanel({
               value={filters?.hotspot}
               readOnly={isReadOnly('hotspot')}
               onChange={onChangeHotspot}
+              placeholder={searchOrSelectPlaceholder}
             />
           </Grid>
         );
@@ -194,6 +206,8 @@ function ValidationListFiltersPanel({
               value={filters?.gvhs ?? []}
               readOnly={isReadOnly('gvh') || !(filters?.tas?.length)}
               onChange={onChangeGvhs}
+              withPlaceholder
+              placeholder={searchOrSelectPlaceholder}
               filterOptions={(options) => {
                 if (!hasMicroCatchmentFilter && !activeFilters.includes('hotspot')) return options;
                 const catchmentGvhUuids = catchmentLocationUuids(filters?.microCatchment?.gvhs);
@@ -219,6 +233,8 @@ function ValidationListFiltersPanel({
               value={filters?.villages ?? []}
               readOnly={isReadOnly('village')}
               onChange={(value) => onChange('villages')(value ?? [])}
+              withPlaceholder
+              placeholder={searchOrSelectPlaceholder}
               filterOptions={(options) => {
                 if (!activeFilters.includes('hotspot')) return options;
                 const hotspotVillageUuids = new Set(
@@ -283,6 +299,8 @@ function ValidationListFiltersPanel({
             value={filters?.program}
             onChange={onChangeProgram}
             label={formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, 'filter.program')}
+            withPlaceholder
+            placeholder={searchOrSelectPlaceholder}
           />
         </Grid>
       )}
