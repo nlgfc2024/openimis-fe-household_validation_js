@@ -68,6 +68,7 @@ export const VALIDATION_PREVIEW_PROJECTION = [
   'wealthQuintile',
   'lastVerifiedDate',
   'validationStatus',
+  'kycStatus',
   'prospectiveProjects',
 ];
 
@@ -85,4 +86,6 @@ export const UPLOAD_VALIDATION_LIST_RESULT_PROJECTION = [
   'errors',
   'errorMessages',
   'errorCodes',
+  'errorReportFileName',
+  'errorReportFileBase64',
 ];

@@ -46,6 +46,7 @@
     "graphql": "16.11.0",
     "react": "16.14.0",
     "react-dom": "^16.14.0",
+    "react-intl": "^5.8.1",
     "react-redux": "^7.2.9",
     "react-test-renderer": "16.14.0",
     "redux": "^4.2.1",

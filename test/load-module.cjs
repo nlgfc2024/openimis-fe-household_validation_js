@@ -37,6 +37,7 @@ module.exports = function createLoader(extraMocks = {}) {
     openBlob: (...args) => global.__openBlob(...args),
     withModulesManager: (component) => component,
     PublishedComponent: 'PublishedComponent',
+    Searcher: 'Searcher',
     SearcherActionButton: 'SearcherActionButton',
     FormattedMessage: 'FormattedMessage',
     NumberInput: 'NumberInput',

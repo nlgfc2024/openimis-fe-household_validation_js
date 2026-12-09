@@ -40,6 +40,11 @@ A committed `PROCESSED` attempt with at least one valid row and no errors opens 
 
 Validation history is separate from ordinary individual import history. With history permission, choose a recent accessible issued list by programme, generation date, filename and selected-person count. The list picker loads 20 summaries at a time and can load older lists; no batch UUID needs to be typed. A committed upload selects its returned batch and attempt automatically. Choosing another workbook preserves the selected history batch, attempt and page. The selected batch/attempt pair is used for both result rows and CSV error downloads. Result columns come from backend `raw_row` data, including configured workbook columns. Access-redacted rows are displayed as returned by the backend. Dry-run errors are shown inline; a dry run has no persisted error report.
 
+Errors from validation and KYC submission are shown together and can be
+downloaded as one Excel error report, provided the user has the validation
+error-report permission. The report includes affected household rows and error
+messages, so staff can identify what to correct in the original workbook.
+
 Attempt results load 20 rows per page using `first`/`offset`, show the total row count and provide Previous/Next controls. Changing attempts or batches resets the page. Preview export and history error downloads have separate request state, so paging does not cancel an in-flight download. Error downloads contain the entire selected attempt's error report, independently of the page being viewed.
 
 ### Permissions and backend dependencies
@@ -146,3 +151,7 @@ Setting a `programs` array switches the panel into program-based mode: a Program
 With this config: selecting RMEP shows District + Micro Catchment; selecting UPG shows District + TA; in both cases only District is required (in addition to the Program itself). The top-level `filters`/`requiredFilters` (here `[]`/`["district"]`) are unused while `programs` is non-empty — they're only a fallback for other module code paths that resolve a filter set without a selected Program yet.
 
 Set this via the `household_validation` module's `ModuleConfiguration` (layer `fe`, module `fe-household_validation`) on the backend, so it can be changed per deployment without a frontend rebuild. See the companion backend module (`openimis-be-household_validation_py`)'s README for the matching `program_eligibility_rules` configuration, which drives the actual eligibility/selection logic for each `benefitPlanCode`.
+
+### Fixed-program config (e.g. PWP)
+
+For a fixed PWP deployment, omit `programs` to retain the standard filter screen (District, Micro Catchment, TA, Hotspot, GVH, Village, Last Verified Date and Household Target). The frontend omits `benefitPlanCode`; the backend's established no-code default is PWP. Enable PWP KYC using `kyc_workbook_programmes: ["PWP"]` in the backend configuration. Do not assign another BenefitPlan code to PWP or use the RMEP/UPG `programs` entries for this screen.

@@ -2,6 +2,7 @@ import React from 'react';
 import { injectIntl } from 'react-intl';
 import {
   Searcher,
+  formatMessage,
   formatMessageWithValues,
 } from '@openimis/fe-core';
 import { bindActionCreators } from 'redux';
@@ -12,6 +13,14 @@ import {
   HOUSEHOLD_VALIDATION_MODULE_NAME,
 } from '../constants';
 import { fetchHouseholdValidationPreview } from '../actions';
+
+const KYC_STATUSES = new Set([
+  'NOT_STARTED',
+  'NEEDS_CORRECTION',
+  'REJECTED',
+  'APPROVED',
+  'PENDING_APPROVAL',
+]);
 
 // Our `householdValidationPreview` query is offset-paginated (not a Relay connection), but its
 // pageInfo cursors are literal stringified offsets, so we can parse the cursor/first/last params
@@ -63,6 +72,7 @@ function ValidationListSearcher({
     'member.prospectiveProjects',
     'member.rowType',
     'member.validationStatus',
+    'member.kycStatus',
   ];
 
   // ---- item formatters ----
@@ -76,6 +86,11 @@ function ValidationListSearcher({
     (member) => (member.prospectiveProjects ?? []).join(', '),
     (member) => member.rowType ?? '',
     (member) => member.validationStatus ?? '',
+    (member) => (
+      KYC_STATUSES.has(member.kycStatus)
+        ? formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, `member.kycStatus.${member.kycStatus}`)
+        : member.kycStatus ?? ''
+    ),
   ];
 
   const fetch = (params) => {
