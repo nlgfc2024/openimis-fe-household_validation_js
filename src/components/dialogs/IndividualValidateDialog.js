@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { injectIntl } from 'react-intl';
-import { connect } from 'react-redux';
+import { connect, useDispatch } from 'react-redux';
 import {
   Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, FormControl,
   Grid, Input, MenuItem, Typography,
 } from '@material-ui/core';
 import FactCheckIcon from '@material-ui/icons/AssignmentTurnedIn';
-import { formatMessage, SearcherActionButton } from '@openimis/fe-core';
+import { coreAlert, formatMessage, SearcherActionButton } from '@openimis/fe-core';
 import { HOUSEHOLD_VALIDATION_MODULE_NAME } from '../../constants';
 import {
   INDIVIDUAL_ERROR_REPORT, UPLOAD_INDIVIDUAL_LIST, openValidationFile,
@@ -19,6 +19,7 @@ import ValidationAttemptHistory from '../ValidationAttemptHistory';
 export function IndividualValidateDialogComponent({
   intl, rights, readOnly = false, refetch, renderTrigger, downloadWithIconButton,
 }) {
+  const dispatch = useDispatch();
   const permissions = validationPermissions(rights, readOnly);
   const {
     programmes, loaded, error: programmeError, retry,
@@ -85,6 +86,14 @@ export function IndividualValidateDialogComponent({
         const uploaded = data.uploadIndividualValidationList;
         setResult(uploaded);
         if (!uploaded.dryRun && uploaded.rowsApplied > 0) refetch?.();
+        if (!dryRun && uploaded.dryRun === false && uploaded.uploadAttemptId
+          && uploaded.status === 'PROCESSED' && uploaded.errors === 0 && uploaded.rowsApplied > 0) {
+          dispatch(coreAlert({
+            title: fm('importSuccess.title'),
+            message: fm('importSuccess.message'),
+            severity: 'success',
+          }));
+        }
       });
     } catch (error) {
       if (version === fileVersion.current) setFileError(error.message);
