@@ -37,7 +37,11 @@ function ValidationListFiltersPanel({
   intl, classes, filters, onChangeFilters, modulesManager, contract, programmes = [],
 }) {
   const filtersConfig = getValidationListFiltersConfig(modulesManager);
-  const { showProgramPicker: configuredProgramPicker, filters: activeFilters } = resolveActiveFilterSet(filtersConfig, filters?.program, contract);
+  const {
+    showProgramPicker: configuredProgramPicker, filters: activeFilters, requiredFilters,
+  } = resolveActiveFilterSet(filtersConfig, filters?.program, contract);
+  // Mark only what the configuration requires, as Generate checks the same list.
+  const isRequired = (key) => requiredFilters.includes(key);
   const locationLabel = (key) => (contract?.subject === 'INDIVIDUAL'
     ? undefined : formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, `filter.${key}`));
   const showProgramPicker = configuredProgramPicker || programmes.some((item) => item.subject === 'INDIVIDUAL');
@@ -127,7 +131,7 @@ function ValidationListFiltersPanel({
             <PublishedComponent
               pubRef="location.LocationPicker"
               withNull
-              required
+              required={isRequired('district')}
               multiple={false}
               value={filters?.district}
               onChange={onChangeDistrict}
@@ -150,7 +154,7 @@ function ValidationListFiltersPanel({
               readOnly={isReadOnly('microCatchment')}
               filterOptions={filterDistrictMicroCatchments}
               onChange={onChangeMicroCatchment}
-              required
+              required={isRequired('microCatchment')}
             />
           </Grid>
         );
@@ -249,7 +253,7 @@ function ValidationListFiltersPanel({
               module={HOUSEHOLD_VALIDATION_MODULE_NAME}
               label={contract?.subject === 'INDIVIDUAL' ? 'filter.totalIndividualsTarget' : 'filter.totalHouseholdsTarget'}
               min={1}
-              required
+              required={isRequired('targetCount')}
               value={filters?.targetCount}
               onChange={(value) => onChange('targetCount')(value)}
             />

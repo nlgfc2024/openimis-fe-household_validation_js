@@ -161,6 +161,20 @@ test('individual Validate contribution preserves normal Upload refs and househol
   assert.ok(module.refs.some((ref) => ref.key === 'householdValidation.UploadValidatedListDialog'));
 });
 
+test('only configured required filters are marked required', async () => {
+  const config = {
+    ...defaults,
+    programs: [{ code: 'CUSTOM', filters: ['district', 'microCatchment', 'targetCount'], requiredFilters: ['district'] }],
+  };
+  const view = await mount(Filters, {
+    classes: {}, modulesManager: { getConf: () => config }, contract, programmes: [contract], filters, onChangeFilters: () => {},
+  });
+  const published = view.root.findAllByType('PublishedComponent');
+  assert.equal(published.find((node) => node.props.pubRef === 'location.LocationPicker').props.required, true);
+  assert.equal(published.find((node) => node.props.pubRef === 'location.MicroCatchmentPicker').props.required, false);
+  assert.equal(view.root.findByType('NumberInput').props.required, false);
+});
+
 test('programme changes clear target, dates and geography; individual geography has usable options', async () => {
   let changed;
   const view = await mount(Filters, {
