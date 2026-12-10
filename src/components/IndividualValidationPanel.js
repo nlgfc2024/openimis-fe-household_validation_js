@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import {
-  Button, Dialog, DialogActions, DialogContent, DialogTitle, Grid, Typography,
+  Button, Dialog, DialogActions, DialogContent, DialogTitle, Divider, Grid, Typography,
 } from '@material-ui/core';
+import { withTheme, withStyles } from '@material-ui/core/styles';
 import { formatMessage } from '@openimis/fe-core';
 import { HOUSEHOLD_VALIDATION_MODULE_NAME } from '../constants';
 import {
@@ -10,9 +11,11 @@ import {
 } from '../util/individualValidation';
 import useIndividualValidationRequest from '../util/useIndividualValidationRequest';
 import ValidationDataTable from './ValidationDataTable';
+import ValidationSummaryCard from './ValidationSummaryCard';
+import { validationSummaryStyles } from '../util/styles';
 
-export default function IndividualValidationPanel({
-  intl, filters, canGenerate, rights,
+function IndividualValidationPanel({
+  intl, classes, filters, canGenerate, rights,
 }) {
   const [result, setResult] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -23,6 +26,7 @@ export default function IndividualValidationPanel({
   const exportRequest = useIndividualValidationRequest();
   const permissions = validationPermissions(rights);
   const fm = (key) => formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, `individualValidation.${key}`);
+  const fmModule = (key) => formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, key);
 
   useEffect(() => {
     generation.reset();
@@ -57,24 +61,58 @@ export default function IndividualValidationPanel({
   };
 
   return (
-    <Grid item xs={12}>
-      <Typography>{fm('geography')}</Typography>
-      <Button color="primary" variant="contained" disabled={!permissions.query || !canGenerate || generation.loading} onClick={generate}>
-        {fm(generation.loading ? 'processing' : 'generate')}
-      </Button>
-      {generation.error && <Typography color="error" role="alert">{generation.error}</Typography>}
+    <>
+      <Grid item xs={12} className={classes.item}>
+        <Typography variant="body2" color="textSecondary">{fm('geography')}</Typography>
+      </Grid>
+      <Grid item xs={12} className={classes.item}>
+        <Button color="primary" variant="contained" disabled={!permissions.query || !canGenerate || generation.loading} onClick={generate}>
+          {fm(generation.loading ? 'processing' : 'generate')}
+        </Button>
+      </Grid>
+      {generation.error && (
+        <Grid item xs={12} className={classes.item}>
+          <Typography color="error" role="alert">{generation.error}</Typography>
+        </Grid>
+      )}
       {result && (
         <>
-          <Typography>{`${fm('batchId')}: ${result.batchId}`}</Typography>
-          <Typography>{`${fm('eligibleIndividuals')}: ${result.eligibleIndividuals}`}</Typography>
-          <Typography>{`${fm('selectedIndividuals')}: ${result.selectedIndividuals}`}</Typography>
-          <Button disabled={!permissions.query || !permissions.history} onClick={() => { setOffset(0); setOpen(true); }}>
-            {fm('preview')}
-          </Button>
-          <Button disabled={!permissions.query || !result.fileBase64} onClick={() => openValidationFile(result)}>
-            {fm('export')}
-          </Button>
-          {!permissions.history && <Typography>{fm('previewRequiresHistory')}</Typography>}
+          <Grid item xs={12} className={classes.item}>
+            <Divider className={classes.divider} />
+          </Grid>
+          <Grid item xs={12}>
+            <Typography className={classes.title}>{fmModule('generateValidationList.summaryTitle')}</Typography>
+            <Typography className={classes.summaryContext} variant="subtitle1">
+              {`${fm('batchId')}: ${result.batchId}`}
+            </Typography>
+          </Grid>
+          <ValidationSummaryCard label={fm('eligibleIndividuals')} value={result.eligibleIndividuals} />
+          <ValidationSummaryCard label={fm('selectedIndividuals')} value={result.selectedIndividuals} />
+          <Grid item xs={12}>
+            <div className={classes.actionsRow}>
+              <Button
+                variant="contained"
+                color="primary"
+                disabled={!permissions.query || !permissions.history}
+                onClick={() => { setOffset(0); setOpen(true); }}
+              >
+                {fm('preview')}
+              </Button>
+              <Button
+                variant="contained"
+                color="primary"
+                disabled={!permissions.query || !result.fileBase64}
+                onClick={() => openValidationFile(result)}
+              >
+                {fm('export')}
+              </Button>
+            </div>
+          </Grid>
+          {!permissions.history && (
+            <Grid item xs={12} className={classes.item}>
+              <Typography>{fm('previewRequiresHistory')}</Typography>
+            </Grid>
+          )}
         </>
       )}
       <Dialog open={open && permissions.query && permissions.history} onClose={() => setOpen(false)} fullWidth maxWidth="lg">
@@ -115,6 +153,8 @@ export default function IndividualValidationPanel({
           <Button onClick={() => setOpen(false)}>{fm('close')}</Button>
         </DialogActions>
       </Dialog>
-    </Grid>
+    </>
   );
 }
+
+export default withTheme(withStyles(validationSummaryStyles)(IndividualValidationPanel));

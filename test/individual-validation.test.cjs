@@ -388,8 +388,9 @@ test('individual preview uses saved batch and configured fields, with person cou
   });
   const view = await mount(Panel, { filters, canGenerate: true });
   await click(view, 'generate');
-  assert.ok(text(view).includes('eligibleIndividuals: 8'));
-  assert.ok(text(view).includes('selectedIndividuals: 2'));
+  const card = (key) => view.root.findAll((node) => node.props.label === `individualValidation.${key}`)[0];
+  assert.equal(card('eligibleIndividuals').props.value, 8);
+  assert.equal(card('selectedIndividuals').props.value, 2);
   await click(view, 'preview');
   assert.ok(text(view).includes('Saved Name'));
   assert.ok(text(view).includes('Custom configured value'));

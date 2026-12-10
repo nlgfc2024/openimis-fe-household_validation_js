@@ -2,8 +2,6 @@ import React from 'react';
 import { injectIntl } from 'react-intl';
 import {
   Button,
-  Card,
-  CardContent,
   Divider,
   Grid,
   Typography,
@@ -20,38 +18,13 @@ import ValidationListFiltersPanel from './ValidationListFiltersPanel';
 import HouseholdPreviewDialog from './dialogs/HouseholdPreviewDialog';
 import { HOUSEHOLD_VALIDATION_MODULE_NAME } from '../constants';
 import IndividualValidationPanel from './IndividualValidationPanel';
+import ValidationSummaryCard from './ValidationSummaryCard';
 import useValidationProgrammes from '../util/useValidationProgrammes';
 import { openValidationFile, programmeFor, validationPermissions } from '../util/individualValidation';
 import { missingRequiredGenerationFilters } from '../util/filters';
 import { getValidationListFiltersConfig, resolveActiveFilterSet } from '../util/validationFilters';
 import { generateValidationList, clearValidationLists, clearValidationPreview } from '../actions';
-
-const styles = (theme) => ({
-  item: theme.paper.item,
-  divider: {
-    margin: theme.spacing(1, 0),
-  },
-  card: {
-    height: '100%',
-    backgroundColor: theme.palette?.background?.paper ?? '#fff',
-  },
-  cardNumber: {
-    fontSize: '2rem',
-    fontWeight: 'bold',
-    color: theme.palette?.primary?.main ?? '#006273',
-  },
-  actionsRow: {
-    display: 'flex',
-    gap: theme.spacing(2),
-    flexWrap: 'wrap',
-    padding: theme.spacing(1),
-  },
-  title: theme.paper.title,
-  summaryContext: {
-    padding: theme.spacing(1),
-    fontWeight: 500,
-  },
-});
+import { validationSummaryStyles } from '../util/styles';
 
 function HouseholdValidationHeadPanel({
   intl,
@@ -175,97 +148,34 @@ function HouseholdValidationHeadPanel({
                 {generatedCatchment?.name ?? generatedCatchment?.code ?? '-'}
               </Typography>
             </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.totalHouseholds')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.totalHouseholds?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.totalIndividuals')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.totalIndividuals?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.selectedHouseholds')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.selectedHouseholds?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.selectedIndividuals')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.selectedIndividuals?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.selectedFemaleHeaded')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.selectedFemaleHeadedHouseholds?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.selectedYouthHeaded')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.selectedYouthHouseholds?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
-
-            <Grid item xs={12} sm={6} md={4} className={classes.item}>
-              <Card className={classes.card} variant="outlined">
-                <CardContent>
-                  <Typography variant="body2" color="textSecondary">
-                    {fm('generateValidationList.selectedReserve')}
-                  </Typography>
-                  <Typography className={classes.cardNumber}>
-                    {validationListResult?.reserveHouseholds?.toLocaleString() ?? 0}
-                  </Typography>
-                </CardContent>
-              </Card>
-            </Grid>
+            <ValidationSummaryCard
+              label={fm('generateValidationList.totalHouseholds')}
+              value={validationListResult?.totalHouseholds}
+            />
+            <ValidationSummaryCard
+              label={fm('generateValidationList.totalIndividuals')}
+              value={validationListResult?.totalIndividuals}
+            />
+            <ValidationSummaryCard
+              label={fm('generateValidationList.selectedHouseholds')}
+              value={validationListResult?.selectedHouseholds}
+            />
+            <ValidationSummaryCard
+              label={fm('generateValidationList.selectedIndividuals')}
+              value={validationListResult?.selectedIndividuals}
+            />
+            <ValidationSummaryCard
+              label={fm('generateValidationList.selectedFemaleHeaded')}
+              value={validationListResult?.selectedFemaleHeadedHouseholds}
+            />
+            <ValidationSummaryCard
+              label={fm('generateValidationList.selectedYouthHeaded')}
+              value={validationListResult?.selectedYouthHouseholds}
+            />
+            <ValidationSummaryCard
+              label={fm('generateValidationList.selectedReserve')}
+              value={validationListResult?.reserveHouseholds}
+            />
           </>
           )}
 
@@ -322,7 +232,7 @@ const mapDispatchToProps = (dispatch) => bindActionCreators({
 export default withModulesManager(
   injectIntl(
     withTheme(
-      withStyles(styles)(
+      withStyles(validationSummaryStyles)(
         connect(mapStateToProps, mapDispatchToProps)(HouseholdValidationHeadPanel),
       ),
     ),
