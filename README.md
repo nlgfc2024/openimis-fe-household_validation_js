@@ -90,7 +90,7 @@ Register the module in the shell app's `openimis-fe_js/src/modules.js` (and `ope
 
 - `src/pages/HouseholdValidationPage.js` — the "Generate Validation List" page.
 - `src/components/HouseholdValidationHeadPanel.js` — filter panel + Generate button, wired to the resolved filter config for required-field gating.
-- `src/components/ValidationListFiltersPanel.js` — renders whichever filters are configured (see "Configuration" below): District, Micro Catchment, TA, Hotspot, GVH, Village, Last Verified Date, Total Households Target, and optionally a Program (Benefit Plan) picker.
+- `src/components/ValidationListFiltersPanel.js` — renders whichever filters are configured (see "Configuration" below): District, Micro-Catchment, TA, Hotspot, GVH, Village, Last Verified Date, Total Households Target, and optionally a Program (Benefit Plan) picker.
 - `src/components/dialogs/UploadValidatedListDialog.js` — the "Upload Validated List" dialog, contributed into the individual/group module's header via `INDIVIDUAL_GROUP_MENU_CONTRIBUTION_KEY`.
 - `src/util/validationFilters.js` — resolves the active filter set from module config (`getValidationListFiltersConfig`, `resolveActiveFilterSet`).
 - `src/util/filters.js` — `hasRequiredGenerationFilters`, used to gate the Generate button.
@@ -112,14 +112,14 @@ A deployment's override is shallow-merged with the default (`getValidationListFi
 }
 ```
 
-All of these filters are shown; only District, Micro Catchment, and Total Households Target are required to enable Generate. This matches the historical, hardcoded PWP behavior.
+All of these filters are shown; only District, Micro-Catchment, and Total Households Target are required to enable Generate. This matches the historical, hardcoded PWP behavior.
 
 ### Filter keys
 
 | Key | Renders |
 | --- | --- |
 | `district` | District picker (single) |
-| `microCatchment` | Micro Catchment picker (single), scoped to the selected district |
+| `microCatchment` | Micro-Catchment picker (single), scoped to the selected district |
 | `ta` | Traditional Authority picker (multi), scoped to the selected district/micro-catchment |
 | `hotspot` | Hotspot picker (single), scoped to the selected micro-catchment/TAs |
 | `gvh` | GVH picker (multi), scoped to the selected TAs/hotspot |
@@ -129,7 +129,7 @@ All of these filters are shown; only District, Micro Catchment, and Total Househ
 
 Filters render in the order listed in `filters`, and each one is read-only until the filter immediately before it in that order has a value (a purely positional dependency — there's no hardcoded parent/child relationship baked into the component). `requiredFilters` controls which of the currently active filters must be filled in before the Generate button enables; it's independent of `filters`, so a field can be shown but optional.
 
-After filters are edited, the missing-filters hint lists only unfilled entries from the active programme's `requiredFilters`. It uses the inputs' translated labels (including the location language pack for individual geography) and the household or individual target label. Language-pack overrides of `householdValidation.generateValidationList.missingRequiredFilters` should retain the `{filters}` placeholder.
+Required-field asterisks and the disabled Generate button indicate incomplete filters; editing filters does not show a missing-fields warning banner. A programme without configured filters still shows the configuration warning. Searchable dropdowns use the translated `Search or select...` placeholder, and the household Generate button is right-aligned.
 
 ### Program-based config (e.g. Jobs Now)
 
@@ -148,10 +148,10 @@ Setting a `programs` array switches the panel into program-based mode: a Program
 }
 ```
 
-With this config: selecting RMEP shows District + Micro Catchment; selecting UPG shows District + TA; in both cases only District is required (in addition to the Program itself). The top-level `filters`/`requiredFilters` (here `[]`/`["district"]`) are unused while `programs` is non-empty — they're only a fallback for other module code paths that resolve a filter set without a selected Program yet.
+With this config: selecting RMEP shows District + Micro-Catchment; selecting UPG shows District + TA; in both cases only District is required (in addition to the Program itself). The top-level `filters`/`requiredFilters` (here `[]`/`["district"]`) are unused while `programs` is non-empty — they're only a fallback for other module code paths that resolve a filter set without a selected Program yet.
 
 Set this via the `household_validation` module's `ModuleConfiguration` (layer `fe`, module `fe-household_validation`) on the backend, so it can be changed per deployment without a frontend rebuild. See the companion backend module (`openimis-be-household_validation_py`)'s README for the matching `program_eligibility_rules` configuration, which drives the actual eligibility/selection logic for each `benefitPlanCode`.
 
 ### Fixed-program config (e.g. PWP)
 
-For a fixed PWP deployment, omit `programs` to retain the standard filter screen (District, Micro Catchment, TA, Hotspot, GVH, Village, Last Verified Date and Household Target). The frontend omits `benefitPlanCode`; the backend's established no-code default is PWP. Enable PWP KYC using `kyc_workbook_programmes: ["PWP"]` in the backend configuration. Do not assign another BenefitPlan code to PWP or use the RMEP/UPG `programs` entries for this screen.
+For a fixed PWP deployment, omit `programs` to retain the standard filter screen (District, Micro-Catchment, TA, Hotspot, GVH, Village, Last Verified Date and Household Target). The frontend omits `benefitPlanCode`; the backend's established no-code default is PWP. Enable PWP KYC using `kyc_workbook_programmes: ["PWP"]` in the backend configuration. Do not assign another BenefitPlan code to PWP or use the RMEP/UPG `programs` entries for this screen.

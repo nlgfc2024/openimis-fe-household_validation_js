@@ -40,6 +40,7 @@ function ValidationListFiltersPanel({
   const { showProgramPicker: configuredProgramPicker, filters: activeFilters } = resolveActiveFilterSet(filtersConfig, filters?.program, contract);
   const locationLabel = (key) => (contract?.subject === 'INDIVIDUAL'
     ? undefined : formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, `filter.${key}`));
+  const searchPlaceholder = formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, 'filter.searchOrSelect');
   const showProgramPicker = configuredProgramPicker || programmes.some((item) => item.subject === 'INDIVIDUAL');
   const hasMicroCatchmentFilter = activeFilters.includes('microCatchment');
 
@@ -126,6 +127,8 @@ function ValidationListFiltersPanel({
           <Grid item xs={12} md={6} className={classes.item} key="district">
             <PublishedComponent
               pubRef="location.LocationPicker"
+              withPlaceholder
+              placeholder={searchPlaceholder}
               withNull
               required
               multiple={false}
@@ -143,6 +146,8 @@ function ValidationListFiltersPanel({
             <PublishedComponent
               key={filters?.district?.uuid ?? 'no-district'}
               pubRef="location.MicroCatchmentPicker"
+              withPlaceholder
+              placeholder={searchPlaceholder}
               module={HOUSEHOLD_VALIDATION_MODULE_NAME}
               label={formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, 'filter.microCatchment')}
               value={filters?.microCatchment}
@@ -159,6 +164,8 @@ function ValidationListFiltersPanel({
           <Grid item xs={12} md={4} className={classes.item} key="ta">
             <PublishedComponent
               pubRef="location.MwTAPicker"
+              withPlaceholder
+              placeholder={searchPlaceholder}
               multiple
               parentLocation={filters?.district}
               value={filters?.tas ?? []}
@@ -175,6 +182,7 @@ function ValidationListFiltersPanel({
         return (
           <Grid item xs={12} md={4} className={classes.item} key="hotspot">
             <HotspotPicker
+              placeholder={searchPlaceholder}
               label={formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, 'filter.hotspot')}
               microCatchment={filters?.microCatchment}
               tas={filters?.tas ?? []}
@@ -189,6 +197,8 @@ function ValidationListFiltersPanel({
           <Grid item xs={12} md={4} className={classes.item} key="gvh">
             <PublishedComponent
               pubRef="location.MwGVHPicker"
+              withPlaceholder
+              placeholder={searchPlaceholder}
               multiple
               parentLocations={(filters?.tas ?? []).map((ta) => ta.uuid)}
               value={filters?.gvhs ?? []}
@@ -214,6 +224,8 @@ function ValidationListFiltersPanel({
           <Grid item xs={12} md={4} className={classes.item} key="village">
             <PublishedComponent
               pubRef="location.MwVillagePicker"
+              withPlaceholder
+              placeholder={searchPlaceholder}
               multiple
               parentLocations={(filters?.gvhs ?? []).map((gvh) => gvh.uuid)}
               value={filters?.villages ?? []}
@@ -276,6 +288,8 @@ function ValidationListFiltersPanel({
         <Grid item xs={12} md={6} className={classes.item}>
           <PublishedComponent
             pubRef="socialProtection.BenefitPlanPicker"
+            withPlaceholder
+            placeholder={searchPlaceholder}
             withNull
             required
             filterLabels={false}
