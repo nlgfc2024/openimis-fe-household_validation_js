@@ -73,19 +73,20 @@ async function openAndSelect(view, name = 'validation.xlsx') {
   await act(async () => { view.root.findByType('Input').props.onChange({ target: { files: [{ name }] } }); });
 }
 
-test('all operations parse as GraphQL; individual variables exclude household/date criteria', () => {
+test('all operations parse as GraphQL; individual variables carry the last verified date', () => {
   for (const [key, value] of Object.entries(api)) {
     if (typeof value === 'string' && /^(query|mutation)/.test(value)) assert.doesNotThrow(() => parse(value), key);
   }
   const variables = api.individualSelectionVariables({
-    ...filters, excludeVerifiedAfter: '2026-01-01', excludeValidated: true,
+    ...filters, excludeVerifiedAfter: '2026-01-01',
     gvhs: [{ code: 'GVH' }], villages: [{ code: 'V' }], targetCount: '2',
   });
   assert.equal(variables.targetCount, 2);
-  assert.equal(variables.excludeValidated, true);
+  assert.equal(variables.excludeVerifiedAfter, '2026-01-01');
+  assert.equal('excludeValidated' in variables, false);
   assert.equal(variables.gvhCodes, undefined);
   assert.deepEqual(variables.villageCodes, ['V']);
-  assert.equal('excludeVerifiedAfter' in variables, false);
+  assert.equal(api.individualSelectionVariables(filters).excludeVerifiedAfter, undefined);
   assert.equal(api.programmeFor([contract], { code: 'custom' }), contract);
   assert.equal(api.programmeFor([contract], { code: 'UMEP' }), undefined);
 });
@@ -125,7 +126,7 @@ test('backend subjects enable individual filters without requiring a frontend pr
   const config = { ...defaults, programs: [{ code: 'PWP', filters: ['district'] }] };
   const individual = resolveActiveFilterSet(config, filters.program, contract);
   assert.equal(individual.programUnmatched, false);
-  assert.deepEqual(individual.filters, ['district', 'ta', 'gvh', 'village', 'targetCount', 'excludeValidated']);
+  assert.deepEqual(individual.filters, ['district', 'ta', 'gvh', 'village', 'lastVerifiedDate', 'targetCount']);
   assert.deepEqual(individual.requiredFilters, ['program', 'district']);
   assert.deepEqual(resolveActiveFilterSet(defaults).filters, defaults.filters);
   const household = resolveActiveFilterSet(config, { code: 'PWP' }, { subject: 'HOUSEHOLD' });
@@ -160,11 +161,11 @@ test('individual Validate contribution preserves normal Upload refs and househol
   assert.ok(module.refs.some((ref) => ref.key === 'householdValidation.UploadValidatedListDialog'));
 });
 
-test('programme changes clear target, dates, geography and opt-in exclusion; individual geography has usable options', async () => {
+test('programme changes clear target, dates and geography; individual geography has usable options', async () => {
   let changed;
   const view = await mount(Filters, {
     classes: {}, modulesManager: { getConf: () => defaults }, contract, programmes: [contract],
-    filters: { ...filters, tas: [{ code: 'CONST', uuid: 'const-id' }], district: { code: 'CITY', uuid: 'city-id' }, excludeVerifiedAfter: '2026-01-01', excludeValidated: true, villages: [{ code: 'V' }] },
+    filters: { ...filters, tas: [{ code: 'CONST', uuid: 'const-id' }], district: { code: 'CITY', uuid: 'city-id' }, excludeVerifiedAfter: '2026-01-01', villages: [{ code: 'V' }] },
     onChangeFilters: (value) => { changed = value; },
   });
   const published = view.root.findAllByType('PublishedComponent');
@@ -172,7 +173,6 @@ test('programme changes clear target, dates, geography and opt-in exclusion; ind
   act(() => picker.props.onChange({ code: 'PWP' }));
   assert.equal(changed.targetCount, undefined);
   assert.equal(changed.excludeVerifiedAfter, undefined);
-  assert.equal(changed.excludeValidated, undefined);
   assert.deepEqual(changed.villages, []);
   const options = [{ uuid: 'one' }, { uuid: 'two' }];
   assert.deepEqual(published.find((node) => node.props.pubRef === 'location.MwGVHPicker').props.filterOptions(options), options);

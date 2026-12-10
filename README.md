@@ -24,7 +24,7 @@ Individual defaults use the existing R/D/W/V pickers (`district`, `ta`, `gvh`, `
 }
 ```
 
-`excludeValidated` is added for individual programmes and defaults to false; household `lastVerifiedDate` is omitted. Counts/targets refer to people outside active households. A target is optional unless required by the deployment's frontend filter configuration.
+Individual programmes default to `district`, `ta`, `gvh`, `village`, `lastVerifiedDate` and `targetCount`. As for households, `lastVerifiedDate` sends `excludeVerifiedAfter`: people verified after that date are left out, people verified on or before it or never are kept. Counts/targets refer to people outside active households. A target is optional unless required by the deployment's frontend filter configuration.
 
 The individual generation response contains the workbook from the backend's saved selection. Its summary uses the same cards and actions as the household summary (`ValidationSummaryCard`). Preview requests `individualValidationList` by that batch ID and paginates its saved rows, without querying live candidates. It shows issued and currently available/deleted/missing/inaccessible counts. Protected display fields and configured business columns come from the saved response. Export from the summary downloads the generated snapshot; export inside the preview requests an authorized re-export of that batch.
 

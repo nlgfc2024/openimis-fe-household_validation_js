@@ -32,10 +32,8 @@ export const resolveActiveFilterSet = (config, program, contract) => {
     return {
       showProgramPicker: true,
       programUnmatched: false,
-      filters: [...new Set((matched?.filters ?? ['district', 'ta', 'gvh', 'village', 'targetCount'])
-        .filter((key) => key !== 'lastVerifiedDate').concat('excludeValidated'))],
-      requiredFilters: ['program', ...(matched?.requiredFilters ?? ['district'])
-        .filter((key) => !['excludeVerifiedAfter', 'lastVerifiedDate'].includes(key))],
+      filters: matched?.filters ?? ['district', 'ta', 'gvh', 'village', 'lastVerifiedDate', 'targetCount'],
+      requiredFilters: ['program', ...(matched?.requiredFilters ?? ['district'])],
     };
   }
   if (programs.length > 0) {

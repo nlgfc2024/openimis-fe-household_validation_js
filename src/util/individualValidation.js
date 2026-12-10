@@ -27,12 +27,12 @@ const WORKBOOK_FIELDS = `batchId fileName fileBase64 eligibleIndividuals selecte
 export const GENERATE_INDIVIDUAL_LIST = `mutation (
   $benefitPlanCode: String!, $districtCode: String, $taCodes: [String], $gvhCodes: [String],
   $villageCodes: [String], $catchmentCode: String, $catchmentId: String, $hotspotCode: String,
-  $targetCount: Int, $excludeValidated: Boolean
+  $targetCount: Int, $excludeVerifiedAfter: Date
 ) {
   generateIndividualValidationList(benefitPlanCode: $benefitPlanCode, districtCode: $districtCode,
     taCodes: $taCodes, gvhCodes: $gvhCodes, villageCodes: $villageCodes,
     catchmentCode: $catchmentCode, catchmentId: $catchmentId, hotspotCode: $hotspotCode,
-    targetCount: $targetCount, excludeValidated: $excludeValidated) { ${WORKBOOK_FIELDS} }
+    targetCount: $targetCount, excludeVerifiedAfter: $excludeVerifiedAfter) { ${WORKBOOK_FIELDS} }
 }`;
 
 export const SAVED_INDIVIDUAL_LIST = `query ($batchId: UUID!, $first: Int!, $offset: Int!) {
@@ -87,7 +87,7 @@ export const individualSelectionVariables = (filters) => ({
   catchmentId: filters.microCatchment?.uuid,
   hotspotCode: filters.hotspot?.code,
   targetCount: filters.targetCount === '' || filters.targetCount == null ? undefined : Number(filters.targetCount),
-  excludeValidated: !!filters.excludeValidated,
+  excludeVerifiedAfter: filters.excludeVerifiedAfter || undefined,
 });
 
 export const readValidationFile = (file) => new Promise((resolve, reject) => {

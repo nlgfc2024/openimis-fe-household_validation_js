@@ -1,6 +1,6 @@
 import React from 'react';
 import { injectIntl } from 'react-intl';
-import { Checkbox, FormControlLabel, Grid } from '@material-ui/core';
+import { Grid } from '@material-ui/core';
 import { withTheme, withStyles } from '@material-ui/core/styles';
 import {
   NumberInput,
@@ -252,15 +252,6 @@ function ValidationListFiltersPanel({
               required
               value={filters?.targetCount}
               onChange={(value) => onChange('targetCount')(value)}
-            />
-          </Grid>
-        );
-      case 'excludeValidated':
-        return (
-          <Grid item xs={12} className={classes.item} key="excludeValidated">
-            <FormControlLabel
-              control={<Checkbox checked={!!filters?.excludeValidated} onChange={(event) => onChange('excludeValidated')(event.target.checked)} />}
-              label={formatMessage(intl, HOUSEHOLD_VALIDATION_MODULE_NAME, 'individualValidation.excludeValidated')}
             />
           </Grid>
         );

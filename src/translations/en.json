@@ -145,7 +145,6 @@
   "individualValidation.preview": "Preview Individuals",
   "individualValidation.export": "Export to Excel",
   "individualValidation.previewRequiresHistory": "Saved-selection preview also requires validation history permission.",
-  "individualValidation.excludeValidated": "Exclude individuals already verified or not verified",
   "individualValidation.previous": "Previous",
   "individualValidation.next": "Next",
   "individualValidation.status.PROCESSED": "Processed successfully",
