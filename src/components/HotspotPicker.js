@@ -10,8 +10,6 @@ const hotspotLabel = (hotspot) => (
 
 function HotspotPicker({
   label,
-  placeholder,
-  withPlaceholder = true,
   microCatchment,
   onChange,
   readOnly,
@@ -75,8 +73,6 @@ function HotspotPicker({
     <Autocomplete
       required={required}
       label={label}
-      placeholder={placeholder}
-      withPlaceholder={withPlaceholder}
       error={error}
       readOnly={readOnly || !microCatchment?.uuid || !tas.length}
       options={options}

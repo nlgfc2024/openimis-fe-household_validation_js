@@ -129,7 +129,7 @@ All of these filters are shown; only District, Micro-Catchment, and Total Househ
 
 Filters render in the order listed in `filters`, and each one is read-only until the filter immediately before it in that order has a value (a purely positional dependency — there's no hardcoded parent/child relationship baked into the component). `requiredFilters` controls which of the currently active filters must be filled in before the Generate button enables; it's independent of `filters`, so a field can be shown but optional.
 
-Required-field asterisks and the disabled Generate button indicate incomplete filters; editing filters does not show a missing-fields warning banner. A programme without configured filters still shows the configuration warning. Searchable dropdowns use the translated `Search or select...` placeholder, and the household Generate button is right-aligned.
+Required-field asterisks and the disabled Generate button indicate incomplete filters; editing filters does not show a missing-fields warning banner. A programme without configured filters still shows the configuration warning. Searchable dropdowns inherit the shared `core.Autocomplete.placeholder` hint, configured as `Search or select...` by the deployment language pack, and the household Generate button is right-aligned.
 
 ### Program-based config (e.g. Jobs Now)
 

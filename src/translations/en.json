@@ -18,7 +18,6 @@
   "generateValidationList.unmatchedProgramFilters": "This Program has no configured filters. Contact your administrator to configure it before generating a validation list.",
   "generateValidationList.previewHouseholdsButton": "Preview Households",
   "filter.program": "Program",
-  "filter.searchOrSelect": "Search or select...",
   "filter.district": "District",
   "filter.ta": "Traditional Authority",
   "filter.microCatchment": "Micro-Catchment",

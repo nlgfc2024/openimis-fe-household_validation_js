@@ -564,22 +564,26 @@ test('configured individual required filters still gate generation without a mis
   assert.equal(view.root.findByType('WarningBox').props.title, 'Program not configured');
 });
 
-test('searchable validation filters share one placeholder and hyphenated Micro-Catchment label', async () => {
+test('validation filters inherit shared picker hints and retain the hyphenated Micro-Catchment label', async () => {
   const view = await mount(Filters, {
     intl: hintIntl(), classes: {}, modulesManager: { getConf: () => defaults },
-    filters: {}, onChangeFilters() {},
+    filters: {}, programmes: [contract], onChangeFilters() {},
   });
+  const program = view.root.findAllByType('PublishedComponent').find((node) => node.props.pubRef === 'socialProtection.BenefitPlanPicker');
+  assert.ok(program);
+  assert.equal(program.props.placeholder, undefined);
+  assert.equal(program.props.withPlaceholder, undefined);
   const pickers = view.root.findAllByType('PublishedComponent').filter((node) => node.props.pubRef.startsWith('location.'));
   assert.equal(pickers.length, 5);
   for (const picker of pickers) {
-    assert.equal(picker.props.placeholder, 'Search or select...');
-    assert.equal(picker.props.withPlaceholder, true);
+    assert.equal(picker.props.placeholder, undefined);
+    assert.equal(picker.props.withPlaceholder, undefined);
   }
   const micro = pickers.find((node) => node.props.pubRef === 'location.MicroCatchmentPicker');
   assert.equal(micro.props.label, 'Micro-Catchment');
   assert.equal(micro.props.required, true);
   assert.equal(micro.props.readOnly, true);
-  assert.equal(view.root.findByType('Autocomplete').props.placeholder, 'Search or select...');
+  assert.equal(view.root.findByType('Autocomplete').props.placeholder, undefined);
 });
 
 test('required-filter validation retains alias, date and positive-target semantics', () => {
