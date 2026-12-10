@@ -513,22 +513,32 @@ const touchHeadFilters = (view) => act(() => {
   const panel = view.root.findByType(Filters);
   panel.props.onChangeFilters(panel.props.filters);
 });
-const missingHint = (view) => view.root.findAllByType('WarningBox').find((node) => node.props.title === 'Missing required filters')?.props.description;
+const householdGenerate = (view) => view.root.findAllByType('Button').find((node) => node.props.children === 'Generate Validation List');
 
-test('household hint names only missing default required filters and clears when complete', async () => {
-  global.fetch = async () => ({ ok: false, status: 400, json: async () => ({ errors: [{ message: 'Unavailable' }] }) });
-  const props = { ...headProps(), intl: hintIntl(), edited: {} };
-  const view = await mount(Head, props);
-  touchHeadFilters(view);
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: District, Micro Catchment, Total Households Target.');
-  const updated = { ...props, edited: { district: { code: 'CITY' } } };
-  await act(async () => view.update(React.createElement(Head, { ...updated, rights })));
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: Micro Catchment, Total Households Target.');
-  await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: headProps().edited })));
-  assert.equal(missingHint(view), undefined);
-});
+for (const code of ['PWP', 'RMEP']) {
+  test(`${code} blocks incomplete generation without a missing-fields banner`, async () => {
+    global.fetch = async () => response({ validationProgrammes: [{ benefitPlanCode: code, subject: 'HOUSEHOLD' }] });
+    let generated = 0;
+    const props = { ...headProps(), intl: hintIntl(), edited: { program: { code } }, generateValidationList() { generated += 1; } };
+    const view = await mount(Head, props);
+    touchHeadFilters(view);
+    assert.equal(view.root.findAllByType('WarningBox').length, 0);
+    assert.equal(householdGenerate(view).props.disabled, true);
+    act(() => householdGenerate(view).props.onClick());
+    assert.equal(generated, 0);
+    const updated = { ...props, edited: { ...props.edited, district: { code: 'CITY' } } };
+    await act(async () => view.update(React.createElement(Head, { ...updated, rights })));
+    assert.equal(view.root.findAllByType('WarningBox').length, 0);
+    assert.equal(householdGenerate(view).props.disabled, true);
+    await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: { ...headProps().edited, program: { code } } })));
+    assert.equal(view.root.findAllByType('WarningBox').length, 0);
+    assert.equal(householdGenerate(view).props.disabled, false);
+    act(() => householdGenerate(view).props.onClick());
+    assert.equal(generated, 1);
+  });
+}
 
-test('programme hints use configured required filters, UMEP language labels and selected multi-value state', async () => {
+test('configured individual required filters still gate generation without a missing-fields banner', async () => {
   global.fetch = async () => response({ validationProgrammes: [contract, { benefitPlanCode: 'PWP', subject: 'HOUSEHOLD' }] });
   const props = {
     ...headProps(), intl: hintIntl(), edited: { program: { code: 'CUSTOM' } },
@@ -539,17 +549,44 @@ test('programme hints use configured required filters, UMEP language labels and 
   };
   const view = await mount(Head, props);
   touchHeadFilters(view);
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: City, Constituency, Ward, Neighbourhood, Total Individuals Target.');
+  assert.equal(view.root.findAllByType('WarningBox').length, 0);
+  assert.equal(view.root.findByType(Panel).props.canGenerate, false);
   const edited = { ...props.edited, district: { uuid: 'city' }, tas: [{ uuid: 'constituency' }], gvhs: [{ uuid: 'ward' }], villages: [{ uuid: 'neighbourhood' }], targetCount: 0 };
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited })));
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: Total Individuals Target.');
+  assert.equal(view.root.findByType(Panel).props.canGenerate, false);
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: { ...edited, targetCount: 2 } })));
-  assert.equal(missingHint(view), undefined);
+  assert.equal(view.root.findByType(Panel).props.canGenerate, true);
   await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: { program: { code: 'PWP' } } })));
-  assert.equal(missingHint(view), 'Complete these required filters to generate a validation list: Micro Catchment.');
+  assert.equal(householdGenerate(view).props.disabled, true);
+  assert.equal(view.root.findAllByType('WarningBox').length, 0);
+  await act(async () => view.update(React.createElement(Head, { ...props, rights, edited: { program: { code: 'UNKNOWN' } } })));
+  touchHeadFilters(view);
+  assert.equal(view.root.findByType('WarningBox').props.title, 'Program not configured');
 });
 
-test('required-filter checks share alias, date and positive-target semantics with the hint', () => {
+test('validation filters inherit shared picker hints and retain the hyphenated Micro-Catchment label', async () => {
+  const view = await mount(Filters, {
+    intl: hintIntl(), classes: {}, modulesManager: { getConf: () => defaults },
+    filters: {}, programmes: [contract], onChangeFilters() {},
+  });
+  const program = view.root.findAllByType('PublishedComponent').find((node) => node.props.pubRef === 'socialProtection.BenefitPlanPicker');
+  assert.ok(program);
+  assert.equal(program.props.placeholder, undefined);
+  assert.equal(program.props.withPlaceholder, undefined);
+  const pickers = view.root.findAllByType('PublishedComponent').filter((node) => node.props.pubRef.startsWith('location.'));
+  assert.equal(pickers.length, 5);
+  for (const picker of pickers) {
+    assert.equal(picker.props.placeholder, undefined);
+    assert.equal(picker.props.withPlaceholder, undefined);
+  }
+  const micro = pickers.find((node) => node.props.pubRef === 'location.MicroCatchmentPicker');
+  assert.equal(micro.props.label, 'Micro-Catchment');
+  assert.equal(micro.props.required, true);
+  assert.equal(micro.props.readOnly, true);
+  assert.equal(view.root.findByType('Autocomplete').props.placeholder, undefined);
+});
+
+test('required-filter validation retains alias, date and positive-target semantics', () => {
   const { missingRequiredGenerationFilters, hasRequiredGenerationFilters } = load('src/util/filters.js');
   const required = ['ta', 'gvh', 'village', 'lastVerifiedDate', 'targetCount', 'ta'];
   const values = { tas: [{ uuid: 'ta' }], gvhs: [{ uuid: 'ward' }], villages: [{ uuid: 'village' }], excludeVerifiedAfter: '2026-11-20', targetCount: '2' };
